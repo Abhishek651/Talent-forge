@@ -103,19 +103,14 @@ async function registerUserController(req, res) {
 
 async function emailVerificationController(req, res) {
   const { email, otp } = req.body;
-  console.log("backend otp verification controller", email, otp);
+  try {
   const user = await userModal.findOne({ email });
-  console.log("backend otp verification controller user", user);
-  console.log("otp matching", user.otp, Number(otp), user.otp === Number(otp));
-  console.log(
-    "otp expiry",
-    user.otpExpiry,
-    Date.now(),
-    user.otpExpiry < Date.now(),
-  );
+
+  // Guard must come before any property access on user
   if (!user) {
     return res.status(400).json({ message: "User not found", success: false });
   }
+
   if (user.isVerified) {
     return res.status(400).json({
       message: "Email already verified",
@@ -128,11 +123,12 @@ async function emailVerificationController(req, res) {
     });
   }
 
-  if (user.otp !== Number(otp)) {
-    return res.status(400).json({ message: "Invalid OTP", success: false });
-  }
+  // Check expiry before value so the error message is accurate
   if (Date.now() > user.otpExpiry) {
     return res.status(400).json({ message: "OTP expired", success: false });
+  }
+  if (user.otp !== Number(otp)) {
+    return res.status(400).json({ message: "Invalid OTP", success: false });
   }
 
   user.isVerified = true;
@@ -164,6 +160,10 @@ async function emailVerificationController(req, res) {
       verified: user.isVerified,
     },
   });
+  } catch (err) {
+    console.error("Error verifying email:", err);
+    return res.status(500).json({ message: "Email verification failed", success: false });
+  }
 }
 
 /**
@@ -173,6 +173,7 @@ async function emailVerificationController(req, res) {
  */
 
 async function loginUserController(req, res) {
+  try {
   const { email, password } = req.body;
 
   //fetching the user
@@ -232,7 +233,7 @@ async function loginUserController(req, res) {
     sameSite: "none",
     maxAge: 24 * 60 * 60 * 1000,
   });
-  res.status(200).json({
+  return res.status(200).json({
     message: "User logged in successfully",
     user: {
       id: user._id,
@@ -241,6 +242,10 @@ async function loginUserController(req, res) {
       verified: user.isVerified,
     },
   });
+  } catch (err) {
+    console.error("Error logging in:", err);
+    return res.status(500).json({ message: "Login failed. Please try again.", success: false });
+  }
 }
 
 /**
@@ -250,7 +255,6 @@ async function loginUserController(req, res) {
  */
 async function logoutUserController(req, res) {
   const token = req.cookies.token;
-  console.log(req.header.cookie);
   if (token) {
     await blacklistModal.create({ token });
     res.clearCookie("token", {
@@ -270,19 +274,24 @@ async function logoutUserController(req, res) {
  * @access Private
  */
 async function getMeController(req, res) {
-  //getting the user details from the database using the user id from the token
-  // which is set in req.user by the auth middleware after verifying the token
-  const user = await userModal.findById(req.user.userId);
-
-  res.status(200).json({
-    message: "user details fetched successfully",
-    user: {
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      verified: user.isVerified,
-    },
-  });
+  try {
+    const user = await userModal.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found", success: false });
+    }
+    res.status(200).json({
+      message: "user details fetched successfully",
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        verified: user.isVerified,
+      },
+    });
+  } catch (err) {
+    console.error("Error fetching user details:", err);
+    return res.status(500).json({ message: "Failed to fetch user details", success: false });
+  }
 }
 
 module.exports = {

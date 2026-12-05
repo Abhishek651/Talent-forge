@@ -88,7 +88,7 @@ async function saveResumeDetailsController(req, res) {
       { user: userId },
       { ...data, user: userId, raw: data },
       {
-        returnDocument: "after", // returns new updated doc
+        new: true,    // returns updated doc (Mongoose option)
         upsert: true, //create if not found (update or insert)
         runValidators: false,
       },

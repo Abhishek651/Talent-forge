@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,9 +15,11 @@ const Login = () => {
   const [submitting, setSubmitting] = useState(false);
 
 
-  if(user && user.verified){
-    navigate("/");
-  }
+  useEffect(() => {
+    if (user && user.verified) {
+      navigate("/");
+    }
+  }, [user]);
 
   function handleInput(e) {
     const value = e.target.value;

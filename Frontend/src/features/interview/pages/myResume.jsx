@@ -7,6 +7,7 @@ import { LoadingOverlay } from "../components/loadingOverlay";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { getResumeDetails } from "../services/profile.api";
+import { toast } from "sonner";
 
 // Multi-step form to collect structured self-description and POST to backend
 const MyResume = () => {

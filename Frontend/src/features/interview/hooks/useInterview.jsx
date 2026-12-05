@@ -126,6 +126,8 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
       await deleteInterviewReport(reportId);
       // Remove the deleted report from the list
       setReportList((prevList) => prevList.filter((report) => report._id !== reportId));
+      // Also clear the currently displayed report if it's the one being deleted
+      setReport((prev) => (prev?.data?._id === reportId ? null : prev));
       toast.success("Interview report deleted successfully!");
     } catch (error) {
       console.error("Error deleting interview report:", error);

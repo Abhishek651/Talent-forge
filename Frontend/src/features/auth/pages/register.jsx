@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,9 +14,11 @@ const Register = () => {
   const [submitting, setSubmitting] = useState(false);
 
 
-  if(user && user.verified){
-    navigate("/");
-  }
+  useEffect(() => {
+    if (user && user.verified) {
+      navigate("/");
+    }
+  }, [user]);
 
   function handleInput(e) {
     const value = e.target.value;
@@ -38,8 +40,9 @@ const Register = () => {
         navigate("/verify-otp");
       }
     } catch (error) {
-      console.log("Registration failed:", error.response.data.message);
-      toast.error(error.response.data.message);
+      const msg = error.response?.data?.message || "Registration failed. Please try again.";
+      console.log("Registration failed:", msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }

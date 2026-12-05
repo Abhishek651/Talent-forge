@@ -40,16 +40,13 @@ export function AuthOtpVerifyShowcasePage() {
 
   const onVerify = async () => {
     if (code.length !== 6 || pending || !user?.email) return;
+    setPending(true);
     try {
-      console.log('verification triggered', user.email, code)
       await handleVerifyOtp(user.email, code);
-      setPending(true);
-      setTimeout(() => setPending(false), 1000);
       navigate('/')
     } catch (err) {
-      toast.error(err.response.data.message);
-      console.log(err.response.data.message);
-      // Show an error message to the user here
+      toast.error(err.response?.data?.message || "Verification failed. Please try again.");
+      setPending(false);
     }
   };
 

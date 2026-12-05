@@ -1,5 +1,4 @@
 const mongoose = require('mongoose')
-const { applyTimestamps } = require('./user')
 
 const blacklistSchema = new mongoose.Schema({
     token: { 

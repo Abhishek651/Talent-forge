@@ -55,7 +55,7 @@ export const useAuth = () => {
       setUser(data.user);
       return data;
     } catch (err) {
-      console.log(err.response.data.message);
+      console.log(err.response?.data?.message);
       throw err;
     } finally {
       setLoading(false);
@@ -72,7 +72,7 @@ export const useAuth = () => {
         console.log("OTP verified successfully:", data);
         setUser(data.user);
     } catch (err) {
-        console.log(err.response.data.message);
+        console.log(err.response?.data?.message);
         throw err;
     } finally {
         setLoading(false);

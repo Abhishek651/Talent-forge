@@ -106,18 +106,12 @@ async function generateInterviewReportController(req, res) {
 
     // Save generated report to database
     const interviewReport = await interviewReportModel.create({
-      // the JWT payload stores it as userId
-      // req.user is set in the auth middleware after verifying the token, and it contains the decoded payload of the JWT.
-      // The decoded payload (an object) is assigned to req.user.
-      // Based on the middleware code, this payload typically includes fields like userId
-      // and username (e.g., { userId: "someObjectId", username: "exampleUser" }).
-      user: req.user.userId, // user from auth middleware
-      jobTitle: interviewReportByAi.jobTitle || "Untitled Report", // Use first line of job description as title
+      user: req.user.userId,
       resumeText,
       selfDescription,
       jobDescription,
-      ...interviewReportByAi, // spread AI-generated fields
-      ...parsedReport, // spread AI-generated fields
+      ...parsedReport, // spread parsed AI-generated fields (includes all AI fields with arrays properly parsed)
+      jobTitle: parsedReport.jobTitle || "Untitled Report", // fallback after spread so empty string doesn't win
     });
 
     // Send success response

@@ -43,7 +43,7 @@ export async function verifyOtp(email, otp){
         return response.data;
     }catch(err){
         console.error("OTP verification error:", err);
-        console.log('err msg', err.response.data);
+        console.log('err msg', err.response?.data);
         throw err;
     }
 }

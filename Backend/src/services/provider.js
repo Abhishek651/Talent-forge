@@ -8,7 +8,7 @@ switch (provider) {
         break;
 
     case "openrouter":
-        aiService = require("./openRouter.api");
+        aiService = require("./openrouter.api");
         break;
 
     default:

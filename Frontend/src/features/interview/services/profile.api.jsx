@@ -13,16 +13,11 @@ const api = axios.create({
 
 export const getResumeDetails = async()=>{
   try{
-    console.log('req received in profile api')
     const response = await api.get("/my-resume/get-details");
-    console.log(response.data.data);
     return response.data.data;
   }catch(err){
     console.error("Error fetching resume details:", err);
-    res.status(500).json({
-      message: "Error fetching resume details",
-      success: false
-    })
+    throw err;
   }
 }
 
@@ -36,14 +31,10 @@ export const getResumeDetails = async()=>{
 
 export const submitResumeDetails = async(data)=>{
   try{
-    console.log('req received in submit profile api')
-    await api.post("/my-resume/save-details",data);
-    console.log('submitted successfully');
+    const response = await api.post("/my-resume/save-details",data);
+    return response.data;
   }catch(err){
     console.error("Error submitting resume details:", err);
-    res.status(500).json({
-      message: "Error submitting resume details",
-      success: false
-    })
+    throw err;
   }
 }

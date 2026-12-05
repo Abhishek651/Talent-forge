@@ -19,7 +19,7 @@ export const generateInterviewReport = async ({
   const formData = new FormData();
   formData.append("jobDescription", jobDescription);
   formData.append("selfDescription", selfDescription);
-  formData.append("resume", resume);
+  if (resume) formData.append("resume", resume);
 
   const response = await api.post("/interview/report", formData, {
     headers: {

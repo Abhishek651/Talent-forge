@@ -12,6 +12,10 @@ const ScoreCard = () => {
 
   const { matchScore, scoreBreakdown } = report.data;
 
+  if (!scoreBreakdown) {
+    return <div className="p-4">Score breakdown unavailable.</div>;
+  }
+
   return (
     <div className="score-container p-4 xl:pr-4 xl:pt-4 flex flex-col lg:flex-row xl:flex-col justify-center gap-5 lg:w-full">
       <div className="bg-white rounded-lg shadow-md p-6 flex flex-col md:flex-row xl:flex-col lg:w-[70%] xl:w-full">
