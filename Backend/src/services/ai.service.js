@@ -211,7 +211,11 @@ async function generateResumeData({
     return validatedData;
   } catch (error) {
     console.error("Resume Generation Error:", error);
-    throw new Error("Failed to generate resume data");
+    const resumeError = new Error("Failed to generate resume data", {
+      cause: error,
+    });
+    resumeError.statusCode = error.statusCode || error.response?.status;
+    throw resumeError;
   }
 }
 
@@ -236,7 +240,11 @@ async function generateResumePdf({
     return { success: true, resumeData };
   } catch (error) {
     console.error("Resume Pipeline Error:", error);
-    throw new Error("Resume PDF generation failed");
+    const resumeError = new Error("Resume PDF generation failed", {
+      cause: error,
+    });
+    resumeError.statusCode = error.statusCode || error.response?.status;
+    throw resumeError;
   }
 }
 

@@ -1,6 +1,7 @@
 const pdfParse = require("pdf-parse");
 const { generateInterviewReport, generateResumePdf} = require("../services/ai.service");
 const interviewReportModel = require("../models/interviewReport.js");
+const { isAiModelUnavailable } = require("../utils/ai-errors");
 
 /**
  * FLOW
@@ -61,6 +62,12 @@ async function generateInterviewReportController(req, res) {
       });
     } catch (error) {
       console.error("Service error:", error);
+      if (isAiModelUnavailable(error)) {
+        return res.status(503).json({
+          message: "AI service has expired. Please try again later.",
+          code: "AI_MODEL_UNAVAILABLE",
+        });
+      }
       if (
         error.statusCode === 503 ||
         error.message.includes("Service Unavailable")
@@ -122,6 +129,13 @@ async function generateInterviewReportController(req, res) {
   } catch (err) {
     // Handle unexpected errors (AI failure, DB issues, parsing issues)
     console.error("Error generating interview report:", err);
+
+    if (isAiModelUnavailable(err)) {
+      return res.status(503).json({
+        message: "AI service has expired. Please try again later.",
+        code: "AI_MODEL_UNAVAILABLE",
+      });
+    }
 
     return res.status(500).json({
       message: "Failed to generate interview report",
@@ -245,6 +259,14 @@ async function generateResumePdfController(req, res) {
 
   } catch (error) {
     console.error("Resume PDF Controller Error:", error);
+
+    if (isAiModelUnavailable(error)) {
+      return res.status(503).json({
+        success: false,
+        message: "AI service has expired. Please try again later.",
+        code: "AI_MODEL_UNAVAILABLE",
+      });
+    }
 
     if (
       error.statusCode === 503 ||

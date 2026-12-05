@@ -131,7 +131,9 @@ const Home = () => {
       navigate("/dashboard");
     } catch (err) {
       setError(
-        "An error occurred while generating the report. Please try again.",
+        err.message === "AI service has expired. Please try again later."
+          ? err.message
+          : "An error occurred while generating the report. Please try again.",
       );
     } finally {
       setLoading(false);

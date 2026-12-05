@@ -37,6 +37,11 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
       setReport(generatedReport);
     } catch (error) {
       console.error("Error generating interview report:", error);
+      if (error.response?.data?.code === "AI_MODEL_UNAVAILABLE") {
+        const msg = error.response.data.message;
+        setError(msg);
+        throw new Error(msg);
+      }
       if (error.response?.status === 503 || error.message?.includes("Service Unavailable")) {
         const msg = 'AI service is temporarily unavailable. Please try again in a few minutes.';
         setError(msg);
@@ -115,7 +120,13 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
       toast.success("Resume PDF downloaded successfully!");
     } catch (error) {
       console.error("Error generating resume PDF:", error);
-      setError("An error occurred while generating the resume PDF. Please try again.");
+      const message = error.response?.data?.message;
+      const alertMessage =
+        error.response?.data?.code === "AI_MODEL_UNAVAILABLE"
+          ? message
+          : "An error occurred while generating the resume PDF. Please try again.";
+      setError(alertMessage);
+      toast.error(alertMessage);
     } finally {
       setPdfLoading(false);
     }
@@ -151,8 +162,13 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
       toast.success("Resume PDF generated and downloaded successfully!");
     } catch (error) {
       console.error("Error generating my resume PDF:", error);
-      toast.error("Failed to generate resume PDF. Please try again.");
-      setError("An error occurred while generating the resume PDF. Please try again.");
+      const message = error.response?.data?.message;
+      const alertMessage =
+        error.response?.data?.code === "AI_MODEL_UNAVAILABLE"
+          ? message
+          : "An error occurred while generating the resume PDF. Please try again.";
+      toast.error(alertMessage);
+      setError(alertMessage);
     } finally {
       setPdfLoading(false);
     }

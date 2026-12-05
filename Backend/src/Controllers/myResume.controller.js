@@ -2,6 +2,7 @@ const resumeDetailModal = require("../models/resumeDetails");
 const blacklistModal = require("../models/blacklist");
 
 const { generateResumePdf } = require("../services/ai.service");
+const { isAiModelUnavailable } = require("../utils/ai-errors");
 
 /**
  * @route post/api/my-resume/pdf
@@ -31,6 +32,12 @@ async function generateMyResumePdfController(req, res) {
     return res.status(200).json({ success: true, data: resumePdf.resumeData });
   } catch (error) {
     console.error("Error generating resume PDF:", error);
+    if (isAiModelUnavailable(error)) {
+      return res.status(503).json({
+        message: "AI service has expired. Please try again later.",
+        code: "AI_MODEL_UNAVAILABLE",
+      });
+    }
     return res.status(500).json({
       message: "Failed to generate resume PDF. Please try again.",
     });
