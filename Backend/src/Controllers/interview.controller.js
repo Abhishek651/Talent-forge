@@ -1,5 +1,6 @@
-const pdfParse = require("pdf-parse");
-const { generateInterviewReport, generateResumePdf} = require("../services/ai.service");
+const pdfParseModule = require("pdf-parse");
+const { generateInterviewReport, generateResumePdf } = require("../services/ai.service");
+const pdfParse = pdfParseModule.default || pdfParseModule;
 const interviewReportModel = require("../models/interviewReport.js");
 const { isAiModelUnavailable } = require("../utils/ai-errors");
 

@@ -5,12 +5,8 @@ import { useNavigate } from "react-router";
 import { DeleteInterviewBtn } from "./deleteBtn";
 
 const RecentlyCreated = () => {
-  const { reportList, getReportById } = useInterview();
+  const { reportList } = useInterview();
   const navigate = useNavigate();
-  async function handleClicks(id) {
-    await getReportById(id);
-    navigate(`/dashboard`);
-  }
   return (
     <div>
       <p className="text-md lg:text-lg xl:text-xl font-semibold my-4">
@@ -32,7 +28,7 @@ const RecentlyCreated = () => {
                 variant="link"
                 size="sm"
                 onClick={() => {
-                  handleClicks(report._id);
+                  navigate(`/dashboard/${report._id}`);
                 }}
               >
                 View Report

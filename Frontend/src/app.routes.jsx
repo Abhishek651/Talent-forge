@@ -66,6 +66,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/dashboard/:reportId",
+        element: (
+          <Protected>
+            <Dashboard />
+          </Protected>
+        ),
+      },
+      {
         path: "/reports",
         element: (
           <Protected>

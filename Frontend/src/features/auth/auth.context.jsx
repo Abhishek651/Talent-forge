@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import { getMe } from "./services/auth.api";
+import { toast } from "sonner";
 /*
  Step 1: Create a Context
 This is like a global storage box where we will store auth data (user info)
@@ -41,6 +42,20 @@ export const AuthProvider = ({ children }) => {
     }
     getAndSetUser();
   },[])
+
+  // A request answered with 401 means the session cookie expired or was
+  // removed. Drop the stale user so <Protected> redirects to /login instead of
+  // leaving pages that silently fail (e.g. "View Report" showing an error).
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setUser(null);
+      toast.error("Your session has expired. Please log in again.");
+    };
+
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
  
 
   /*

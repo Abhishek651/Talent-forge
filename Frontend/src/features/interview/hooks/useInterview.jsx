@@ -65,7 +65,10 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
       setError(""); // clear error on success
     } catch (error) {
       console.error("Error fetching interview report by ID:", error);
-      setError("An error occurred while fetching the report. Please try again.");
+      setError(
+        error.response?.data?.message ||
+          "An error occurred while fetching the report. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -80,7 +83,10 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
       setError(""); // clear error on success
     } catch (error) {
       console.error("Error fetching all interview reports:", error);
-      setError("An error occurred while fetching the reports. Please try again.");
+      setError(
+        error.response?.data?.message ||
+          "An error occurred while fetching the reports. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -97,7 +103,13 @@ const { loading, setLoading, pdfLoading, setPdfLoading, report, setReport, repor
     }
     catch (error) {
       console.error("Error fetching latest interview report:", error);
-      setError("An error occurred while fetching the latest report. Please try again.");
+      let message = "An error occurred while fetching the latest report. Please try again.";
+      if (error.response && error.response.status === 404) {
+        message = "No interview reports found yet. Please create a new report to see your dashboard.";
+      } else if (error.response && error.response.status >= 500) {
+        message = "A server error occurred while fetching the latest report. Please try again later.";
+      }
+      setError(message);
     } finally {
       setLoading(false);
     }

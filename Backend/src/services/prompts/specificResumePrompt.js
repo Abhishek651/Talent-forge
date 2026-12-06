@@ -135,7 +135,7 @@ Job Description:
 ${jobDescription}
 
 json schema:
-${resumeSchema}
+${JSON.stringify(zodToJsonSchema(resumeSchema), null, 2)}
 
 Return ONLY sections that are relevant to the candidate.
 Do not generate empty sections.

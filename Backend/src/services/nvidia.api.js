@@ -22,7 +22,7 @@ const headers = {
 async function nvidiaService(prompt) {
   console.log('Using Nvidia services')
   const payload = {
-    model: "openai/gpt-oss-120b",
+    model: process.env.Model,
     messages: [{ role: "user", content: prompt }],
     max_tokens: 8192,
     temperature: 1.0,

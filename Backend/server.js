@@ -12,8 +12,7 @@ const connectDB = require('./src/config/database');
 
 
 
-// 3. Connect to DB and invoke the AI test
-connectDB();
+
 
 // nvidiaService().then((data) => {
 //     console.log(data);
@@ -32,7 +31,13 @@ connectDB();
 // ai report call test
 // generateInterviewReport(jobDescription, resume, selfDescription);
 
-// 4. Start the server
-app.listen(process.env.PORT || 3000, () => {
-    console.log(`Server running on port ${process.env.PORT || 3000}`);
-});
+// 4. Start the server only after the database is connected so requests that
+// arrive right after a restart don't hit a buffering timeout.
+async function startServer() {
+    await connectDB();
+    app.listen(process.env.PORT || 3000, () => {
+        console.log(`Server running on port ${process.env.PORT || 3000}`);
+    });
+}
+
+startServer();

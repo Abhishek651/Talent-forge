@@ -12,87 +12,104 @@ const { sendEmail } = require("../services/email.service");
  */
 
 async function registerUserController(req, res) {
-  const { username, email, password } = req.body;
+  try {
+    const { username, email, password } = req.body || {};
 
-  // Validate that all required fields are provided
-  if (!username || !email || !password) {
-    return res.status(400).json({ message: "All fields are required" });
-  }
-
-  //check if user already exist with the same username or email
-  const isUserAlreadyExist = await userModal.findOne({
-    // $or takes an array of conditions.
-    // { username } is shorthand for { username: username }.
-    // { email } is shorthand for { email: email }
-    $or: [{ username }, { email }],
-  });
-
-  // If a user is found, check which field is causing the conflict and return an appropriate message
-  if (isUserAlreadyExist) {
-    if (isUserAlreadyExist.username === username) {
-      return res.status(400).json({ message: "Username already taken" });
+    // Validate that all required fields are provided
+    if (!username || !email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
     }
-    if (isUserAlreadyExist.email === email) {
-      return res.status(400).json({
-        message: "Account already exist with this email",
+
+    //check if user already exist with the same username or email
+    const isUserAlreadyExist = await userModal.findOne({
+      $or: [
+        { username: username },
+        { email: email }
+      ]
+    });
+
+    // If a user is found, check which field is causing the conflict and return an appropriate message
+    if (isUserAlreadyExist) {
+      if (isUserAlreadyExist.username === username) {
+        return res.status(400).json({ message: "Username already taken" });
+      }
+      if (isUserAlreadyExist.email === email) {
+        return res.status(400).json({
+          message: "Account already exist with this email",
+        });
+      }
+    }
+
+    // Hash the password before saving to the database
+    const hashPassword = await bcrypt.hash(password, 10);
+
+    const isProduction = process.env.NODE_ENV === "production";
+
+    // In production, skip OTP and auto-verify
+    if (isProduction) {
+      const user = await userModal.create({
+        username,
+        email,
+        password: hashPassword,
+        isVerified: true,
+      });
+
+      const token = jwt.sign(
+        { userId: user._id, username: user.username },
+        process.env.SECRET,
+        { expiresIn: "1d" },
+      );
+
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+        maxAge: 24 * 60 * 60 * 1000,
+      });
+
+      return res.status(201).json({
+        message: "Registration successful",
+        user: { id: user._id, username: user.username, email: user.email, verified: true },
       });
     }
-  }
 
-  // Hash the password before saving to the database
-  const hashPassword = await bcrypt.hash(password, 10);
+    const otp = Math.floor(Math.random() * 900000) + 100000;
 
-  const isProduction = process.env.NODE_ENV === "production";
-
-  // In production, skip OTP and auto-verify
-  if (isProduction) {
     const user = await userModal.create({
       username,
       email,
       password: hashPassword,
-      isVerified: true,
+      otp: otp,
+      otpExpiry: Date.now() + 10 * 60 * 1000,
     });
 
-    const token = jwt.sign(
-      { userId: user._id, username: user.username },
-      process.env.SECRET,
-      { expiresIn: "1d" },
-    );
+    await sendEmail(email, otp);
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 24 * 60 * 60 * 1000,
+    res.status(201).json({
+      message: "Otp send to the email, Verify your email",
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        verified: user.isVerified,
+      },
     });
+  } catch (err) {
+    // A duplicate key error means a concurrent request created the same
+    // username/email after our findOne check. Report it as a normal conflict.
+    if (err && err.code === 11000) {
+      const field = Object.keys(err.keyPattern || err.keyValue || {})[0];
+      return res.status(400).json({
+        message:
+          field === "email"
+            ? "Account already exist with this email"
+            : "Username already taken",
+      });
+    }
 
-    return res.status(201).json({
-      message: "Registration successful",
-      user: { id: user._id, username: user.username, email: user.email, verified: true },
-    });
+    console.error("Error registering user:", err);
+    return res.status(500).json({ message: "Registration failed. Please try again." });
   }
-
-  const otp = Math.floor(Math.random() * 900000) + 100000;
-
-  const user = await userModal.create({
-    username,
-    email,
-    password: hashPassword,
-    otp: otp,
-    otpExpiry: Date.now() + 10 * 60 * 1000,
-  });
-
-  await sendEmail(email, otp);
-
-  res.status(201).json({
-    message: "Otp send to the email, Verify your email",
-    user: {
-      id: user._id,
-      username: user.username,
-      email: user.email,
-      verified: user.isVerified,
-    },
-  });
 }
 
 /**
